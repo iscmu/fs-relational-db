@@ -1,58 +1,44 @@
-require('dotenv').config()
-const { Sequelize, Model, DataTypes } = require('sequelize')
 const express = require('express')
 const app = express()
+
+const { PORT } = require('./util/config')
+const { connectToDatabase } = require('./util/db')
+const { syncModels } = require('./models')
+
+
+const blogsRouter = require('./controllers/blog')
+const usersRouter = require('./controllers/users')
+const loginRouter = require('./controllers/login')
+const otherRouter = require('./controllers/other')
+
 app.use(express.json())
 
-const sequelize = new Sequelize(process.env.DATABASE_URL, {
-  dialectOptions: {
-    ssl: {
-      require: true,
-      rejectUnauthorized: false
-    }
-  },
-});
+app.use('/api/blogs', blogsRouter)
+app.use('/api/users', usersRouter)
+app.use('/api/login', loginRouter)
+app.use('', otherRouter)
 
-class Note extends Model {}
-Note.init({
-  id: {
-    type: DataTypes.INTEGER,
-    primaryKey: true,
-    autoIncrement: true
-  },
-  content: {
-    type: DataTypes.TEXT,
-    allowNull: false
-  },
-  important: {
-    type: DataTypes.BOOLEAN
-  },
-  date: {
-    type: DataTypes.DATE
+const errorHandler = (error, request, response, next) => {
+  console.error(error.message)
+
+  if (error.name === 'SequelizeValidationError') {
+    return response.status(400).send({ error: error.message })
+  } else if (error.name === 'SequelizeDatabaseError') {
+    return response.status(400).send({ error: error.message })
   }
-}, {
-  sequelize,
-  underscored: true,
-  timestamps: false,
-  modelName: 'note'
-})
 
-app.get('/api/notes', async (req, res) => {
-  const notes = await Note.findAll()  
-  res.json(notes)
-})
+  next(error)
+}
 
-app.post('/api/notes', async (req, res) => {
-  try {
-    const note = await Note.create({...req.body, date: new Date()})
-    return res.json(note)
-  } catch(error) {
-    return res.status(400).json({ error })
-  }
-})
+// this has to be the last loaded middleware, also all the routes should be registered before this!
+app.use(errorHandler)
 
+const start = async () => {
+  await connectToDatabase()
+  await syncModels()
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`)
+  })
+}
 
-const PORT = process.env.PORT || 3001
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`)
-})
+start()
