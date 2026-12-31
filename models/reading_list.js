@@ -32,6 +32,11 @@ ReadingList.init({
   timestamps: false,
     modelName: 'readingList',
     tableName: 'reading_lists',
+    indexes: [
+      {
+        unique: true,
+        fields: ['user_id', 'blog_id'],
+      },]
 })
 
 module.exports = ReadingList

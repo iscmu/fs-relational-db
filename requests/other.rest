@@ -13,4 +13,3 @@ Content-Type: application/json
 ### 
 DELETE http://localhost:3001/api/logout
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6InRlc3R1c2VyM0BlbWFpbC5jb20iLCJpZCI6MSwiaWF0IjoxNzk4NzI0NDI4fQ.hFtf3l-y32zAmTwADUYdxu75lBWhmsdRjemsbI5uuFE

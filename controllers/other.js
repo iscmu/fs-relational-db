@@ -37,10 +37,24 @@ router.get('/api/authors', async (req, res) => {
 })
 
 router.delete('/api/logout', async (req, res) => {
-  const token = req.get('authorization').substring(7)
-  await Session.destroy({
-    where: { token }
-  })
+  
+  // if(!req.authorization) {
+  //   return res.status(401).json({ error: 'Not logged in' })
+  // }
+  const auth = req.get('authorization')
+
+  if (!auth) {
+    return res.status(401).json({ error: 'Not logged in' })
+  }
+  const token = auth.substring(7)
+
+  const entry = await Session.findByPk(token)
+
+  if(!entry) {
+    return res.status(401).json({ error: 'Invalid token' })
+  }
+
+  await entry.destroy()
   res.status(204).end()
 })
 

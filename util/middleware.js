@@ -24,12 +24,15 @@ const tokenVerification = async (req, res, next) => {
   const user = await User.findByPk(session.userId) 
 
   if (!user) {
-    return response.status(401).json({
+    return  res.status(401).json({
     error: 'userId in session does not exist in users'
     })
   }
+
+  req.userId = user.id
+  
   if (user.disabled) {
-      return response.status(401).json({
+      return res.status(401).json({
       error: 'user is disabled'
     })
   }
@@ -37,4 +40,21 @@ const tokenVerification = async (req, res, next) => {
   next()
 }
 
-module.exports = { tokenVerification }
+const errorHandler = (error, request, response, next) => {
+  console.error(error.message)
+
+  if (error.name === 'SequelizeValidationError') {
+    return response.status(400).send({ error: error.message })
+  } else if (error.name === 'SequelizeDatabaseError') {
+    return response.status(400).send({ error: error.message })
+  } else if (error.name === 'SequelizeUniqueConstraintError') {
+    return response.status(400).json({
+      error: 'This blog is already in your reading list',
+    })
+  }
+
+  next(error)
+}
+
+
+module.exports = { tokenVerification, errorHandler }

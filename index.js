@@ -13,6 +13,8 @@ const otherRouter = require('./controllers/other')
 
 const readingListRouter = require('./controllers/reading_list')
 
+const { errorHandler } = require('./util/middleware')
+
 app.use(express.json())
 
 app.use('/api/blogs', blogsRouter)
@@ -21,18 +23,6 @@ app.use('/api/login', loginRouter)
 app.use('', otherRouter)
 
 app.use('/api/readinglists', readingListRouter)
-
-const errorHandler = (error, request, response, next) => {
-  console.error(error.message)
-
-  if (error.name === 'SequelizeValidationError') {
-    return response.status(400).send({ error: error.message })
-  } else if (error.name === 'SequelizeDatabaseError') {
-    return response.status(400).send({ error: error.message })
-  }
-
-  next(error)
-}
 
 // this has to be the last loaded middleware, also all the routes should be registered before this!
 app.use(errorHandler)
