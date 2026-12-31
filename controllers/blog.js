@@ -7,7 +7,7 @@ const { Op, literal } = require('sequelize')
 const jwt = require('jsonwebtoken')
 const { SECRET } = require('../util/config')
 
-const { tokenExtractor } = require('../util/middleware')
+const { tokenVerification } = require('../util/middleware')
 
 const blogFinder = async (req, res, next) => {
   req.blog = await Blog.findByPk(req.params.id)
@@ -40,7 +40,7 @@ router.get('/', async (req, res) => {
   res.json(Blogs)
 })
 
-router.post('/', tokenExtractor, async (req, res, next) => {
+router.post('/', tokenVerification, async (req, res, next) => {
   try {
     const user = await User.findByPk(req.decodedToken.id) 
     const blog = await Blog.create({...req.body, date: new Date(), userId: user.id})
@@ -65,7 +65,7 @@ router.put('/:id', blogFinder, async (req, res, next) => {
 })
 
 
-router.delete('/:id', tokenExtractor, blogFinder,async (req, res) => {
+router.delete('/:id', tokenVerification, blogFinder,async (req, res) => {
   // const user = await User.findByPk(req.decodedToken.id) 
   await req.blog.destroy()
   res.status(204).end()

@@ -1,10 +1,10 @@
 POST http://localhost:3001/api/blogs
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6InRlc3R1c2VyM0BlbWFpbC5jb20iLCJpZCI6MSwiaWF0IjoxNzk4NzEzNzMzfQ.Ppg3SnUYozqqko0xjFFNqt7cougX00Ovr8fYZ1Tk4Wc
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6InRlc3R1c2VyM0BlbWFpbC5jb20iLCJpZCI6MSwiaWF0IjoxNzk4NzI0NDI4fQ.hFtf3l-y32zAmTwADUYdxu75lBWhmsdRjemsbI5uuFE
 
 {
-    "author" : "c",
-    "title" : "d attaching user",
+    "author" : "asd",
+    "title" : "dsa",
     "url" : "example.com",
     "likes" : 777,
     "year": 2013

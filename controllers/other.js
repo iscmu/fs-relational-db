@@ -1,6 +1,7 @@
 const router = require('express').Router()
-const { Blog, User } = require('../models')
+const { Blog, User, Session } = require('../models')
 const { Op, literal, fn, col } = require('sequelize')
+const { tokenVerification } = require('../util/middleware')
 
 
 router.get('/', async (req, res) => {
@@ -33,6 +34,14 @@ router.get('/api/authors', async (req, res) => {
     order: literal('likes DESC')
   })
   res.json(Blogs)
+})
+
+router.delete('/api/logout', async (req, res) => {
+  const token = req.get('authorization').substring(7)
+  await Session.destroy({
+    where: { token }
+  })
+  res.status(204).end()
 })
 
 module.exports = router

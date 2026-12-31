@@ -6,7 +6,7 @@ const { Op, literal } = require('sequelize')
 
 const jwt = require('jsonwebtoken')
 const { SECRET } = require('../util/config')
-const { tokenExtractor } = require('../util/middleware')
+const { tokenVerification } = require('../util/middleware')
 
 router.post('/', async (req, res) => {
     const user = await User.findByPk(req.body.blogId) 
@@ -23,7 +23,7 @@ router.post('/', async (req, res) => {
     res.status(201).json(entry)
 })
 
-router.put('/:id', tokenExtractor, async (req, res) => {
+router.put('/:id', tokenVerification, async (req, res) => {
     const reading = await ReadingList.findByPk(req.params.id)
     if(!reading) {
         return res.status(404).end()

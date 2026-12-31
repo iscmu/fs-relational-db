@@ -32,6 +32,7 @@ Blog.init({
     min: 1991,
     max: new Date().getFullYear(),
   },
+  defaultValue: new Date().getFullYear()
 },
 }, {
   sequelize,
