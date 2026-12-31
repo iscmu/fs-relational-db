@@ -2,6 +2,9 @@ const router = require('express').Router()
 
 const { User, Blog } = require('../models')
 
+const { Op } = require('sequelize')
+
+
 router.post('/', async (req, res, next) => {
   try {
     const user = await User.create(req.body)
@@ -39,7 +42,28 @@ router.put('/:username', async (req, res) => {
 })
 
 router.get('/:id', async (req, res) => {
-  const user = await User.findByPk(req.params.id)
+  let read = {
+    [Op.in]: [true, false]
+  }
+
+  if ( req.query.read ) {
+    read = req.query.read === "true"
+  }
+
+
+  const user = await User.findByPk(req.params.id, {
+    attributes: { exclude: ['createdAt', 'updatedAt', 'id'] },
+    include: {
+        model: Blog,
+        as: 'readings',
+        attributes: { exclude: ['userId','createdAt', 'updatedAt']},
+        through: {
+            attributes: ['read', 'id'],
+            where : {read : read}
+          },
+        },
+})
+
   if (user) {
     res.json(user)
   } else {

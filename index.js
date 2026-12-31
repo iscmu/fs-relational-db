@@ -11,12 +11,16 @@ const usersRouter = require('./controllers/users')
 const loginRouter = require('./controllers/login')
 const otherRouter = require('./controllers/other')
 
+const readingListRouter = require('./controllers/reading_list')
+
 app.use(express.json())
 
 app.use('/api/blogs', blogsRouter)
 app.use('/api/users', usersRouter)
 app.use('/api/login', loginRouter)
 app.use('', otherRouter)
+
+app.use('/api/readinglists', readingListRouter)
 
 const errorHandler = (error, request, response, next) => {
   console.error(error.message)
@@ -35,7 +39,6 @@ app.use(errorHandler)
 
 const start = async () => {
   await connectToDatabase()
-  await syncModels()
   app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`)
   })
